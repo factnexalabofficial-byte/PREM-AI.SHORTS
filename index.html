@@ -3,117 +3,130 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#111827">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101426">
 <title>AI Clip Master</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#0b1020;
-color:white;
-padding:20px;
-}
-.container{max-width:600px;margin:auto}
-header{text-align:center;padding:25px 0}
-.logo{font-size:42px}
-h1{color:#8b83ff;margin:8px}
-p{color:#b8bfd3;line-height:1.5}
-.card{
-background:#171f35;
-padding:20px;
-border-radius:16px;
-margin:18px 0;
-}
-.upload{
-border:2px dashed #7773ff;
-padding:30px 12px;
-text-align:center;
-border-radius:12px;
-}
-input,select,button{
-width:100%;
-padding:14px;
-border-radius:10px;
-border:0;
-margin-top:12px;
-font-size:16px;
-}
-input,select{background:#26314b;color:white}
-button{
-background:#7065ff;
-color:white;
-font-weight:bold;
-cursor:pointer;
-}
-button:disabled{opacity:.5}
-#status{margin-top:15px;color:#9fbdff}
-footer{text-align:center;color:#8790a8;font-size:12px}
+body{margin:0;padding:18px;background:#101426;color:white;font-family:Arial,sans-serif}
+.app{max-width:600px;margin:auto}
+header{text-align:center;padding:22px}
+header h1{color:#9287ff;font-size:27px}
+.card{background:#1b2440;padding:19px;border-radius:16px;margin:16px 0}
+h3{margin-top:0}
+input,select,button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;font-size:15px}
+input,select{background:#303b5c;color:white}
+button{background:#7165ff;color:white;font-weight:bold}
+button:disabled{opacity:.45}
+video{width:100%;border-radius:12px;margin-top:12px;background:#000}
+.info{color:#b9c2df;font-size:14px;line-height:1.6}
+#status{color:#b7aaff;line-height:1.5}
+.clip{background:#303b5c;padding:12px;margin:10px 0;border-radius:10px}
+a{color:#b7aaff}
 </style>
 </head>
 <body>
-<div class="container">
+<div class="app">
 
 <header>
-<div class="logo">🎬</div>
+<div style="font-size:42px">🎬</div>
 <h1>AI CLIP MASTER</h1>
-<p>Long Videos से Shorts बनाने का स्मार्ट टूल</p>
+<p class="info">Your Personal Video Clipper</p>
 </header>
 
 <div class="card">
-<h3>📁 Upload Your Video</h3>
-<div class="upload">
-<p>अपना वीडियो चुनें</p>
-<input type="file" id="video" accept="video/*">
-</div>
+<h3>📁 Upload Video</h3>
+<input type="file" id="file" accept="video/*">
+<video id="preview" controls playsinline hidden></video>
+<p class="info" id="details">अपना वीडियो चुनें।</p>
 </div>
 
 <div class="card">
 <h3>⚙️ Clip Settings</h3>
-
-<label>कितने Shorts चाहिए?</label>
-<select id="clips">
-<option>5</option>
-<option selected>8</option>
-<option>10</option>
+<label>Number of Clips</label>
+<select id="count">
+<option>1</option><option>2</option><option>3</option>
+<option>5</option><option selected>8</option><option>10</option>
 </select>
 
-<label>Shorts की Length</label>
-<select id="duration">
-<option>15 Seconds</option>
-<option selected>30 Seconds</option>
-<option>45 Seconds</option>
-<option>60 Seconds</option>
+<label>Clip Duration</label>
+<select id="length">
+<option value="15">15 Seconds</option>
+<option value="30">30 Seconds</option>
+<option value="45">45 Seconds</option>
+<option value="60">60 Seconds</option>
 </select>
 
-<label>Video Format</label>
-<select id="format">
-<option>9:16 Vertical</option>
-</select>
-
-<button onclick="startApp()">GENERATE SHORTS 🚀</button>
-<p id="status">अपना वीडियो चुनकर शुरुआत करें।</p>
+<button id="prepare">PREPARE CLIPS 🚀</button>
+<p id="status">पहले वीडियो अपलोड करें।</p>
 </div>
 
-<footer>
-AI CLIP MASTER • Version 1.0
-</footer>
-
+<div class="card" id="results" hidden>
+<h3>✂️ Your Clips</h3>
+<p class="info">ये शुरुआती Clips वीडियो के अलग-अलग हिस्सों से बनेंगे।</p>
+<div id="clipList"></div>
 </div>
 
 <script>
-function startApp(){
-const video=document.getElementById('video');
+const fileInput=document.getElementById('file');
+const video=document.getElementById('preview');
+const details=document.getElementById('details');
 const status=document.getElementById('status');
+const prepare=document.getElementById('prepare');
+let videoURL=null;
 
-if(!video.files.length){
-status.textContent="पहले अपना वीडियो चुनें।";
-return;
-}
+fileInput.addEventListener('change',()=>{
+ const file=fileInput.files[0];
+ if(!file)return;
+ if(videoURL)URL.revokeObjectURL(videoURL);
+ videoURL=URL.createObjectURL(file);
+ video.src=videoURL;
+ video.hidden=false;
+ video.onloadedmetadata=()=>{
+  details.textContent='Video: '+file.name+
+  ' | Duration: '+Math.floor(video.duration)+' seconds';
+  status.textContent='वीडियो तैयार है। अब Prepare Clips दबाएँ।';
+ };
+});
 
-status.textContent="वीडियो चुना गया है। AI processing feature अगले चरण में जोड़ा जाएगा।";
-}
+prepare.addEventListener('click',()=>{
+ if(!fileInput.files.length){
+  status.textContent='पहले वीडियो अपलोड करें।';
+  return;
+ }
+ const duration=video.duration;
+ const length=Number(document.getElementById('length').value);
+ const count=Number(document.getElementById('count').value);
+
+ if(!Number.isFinite(duration)||duration<length){
+  status.textContent='वीडियो चुनी हुई Clip Duration से छोटा है।';
+  return;
+ }
+
+ const total=Math.min(count,Math.floor(duration/length));
+ const list=document.getElementById('clipList');
+ list.innerHTML='';
+
+ for(let i=0;i<total;i++){
+  const start=Math.floor(i*(duration-length)/(Math.max(1,total-1)));
+  const end=start+length;
+  const item=document.createElement('div');
+  item.className='clip';
+  item.innerHTML='<b>Clip '+(i+1)+'</b><p class="info">'+
+   start+'s से '+end+'s तक</p>'+
+   '<button type="button">Preview This Clip</button>';
+  item.querySelector('button').onclick=()=>{
+   video.currentTime=start;
+   video.play();
+   status.textContent='Clip '+(i+1)+' का Preview चल रहा है।';
+  };
+  list.appendChild(item);
+ }
+ document.getElementById('results').hidden=false;
+ status.textContent=total+' Clip Segments तैयार हैं। अभी ये Preview Segments हैं, Export नहीं।';
+});
 </script>
+
+</div>
 </body>
 </html>
