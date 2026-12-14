@@ -1,132 +1,81 @@
 
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101426">
-<title>AI Clip Master</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PREM AI CLIP MASTER</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:18px;background:#101426;color:white;font-family:Arial,sans-serif}
-.app{max-width:600px;margin:auto}
-header{text-align:center;padding:22px}
-header h1{color:#9287ff;font-size:27px}
-.card{background:#1b2440;padding:19px;border-radius:16px;margin:16px 0}
-h3{margin-top:0}
-input,select,button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;font-size:15px}
-input,select{background:#303b5c;color:white}
-button{background:#7165ff;color:white;font-weight:bold}
-button:disabled{opacity:.45}
-video{width:100%;border-radius:12px;margin-top:12px;background:#000}
-.info{color:#b9c2df;font-size:14px;line-height:1.6}
-#status{color:#b7aaff;line-height:1.5}
-.clip{background:#303b5c;padding:12px;margin:10px 0;border-radius:10px}
-a{color:#b7aaff}
+body{
+margin:0;background:#0b1020;color:white;
+font-family:Arial,sans-serif;padding:20px;
+}
+.container{max-width:650px;margin:auto}
+h1{color:#7c9cff;text-align:center}
+.card{
+background:#171f35;padding:20px;
+border-radius:14px;margin-top:20px;
+}
+input,button{
+width:100%;padding:14px;margin-top:12px;
+border-radius:8px;border:0;font-size:16px;
+}
+input{background:#26324d;color:white}
+button{
+background:#536dfe;color:white;
+font-weight:bold;cursor:pointer;
+}
+.note{color:#b7c3dc;font-size:14px}
+#status{color:#80e6a0;margin-top:15px}
 </style>
 </head>
 <body>
-<div class="app">
-
-<header>
-<div style="font-size:42px">🎬</div>
-<h1>AI CLIP MASTER</h1>
-<p class="info">Your Personal Video Clipper</p>
-</header>
+<div class="container">
+<h1>PREM AI CLIP MASTER</h1>
+<p style="text-align:center">AI Shorts Creation Studio</p>
 
 <div class="card">
-<h3>📁 Upload Video</h3>
-<input type="file" id="file" accept="video/*">
-<video id="preview" controls playsinline hidden></video>
-<p class="info" id="details">अपना वीडियो चुनें।</p>
+<h2>Upload Your Long Video</h2>
+<input type="file" id="video" accept="video/*">
+<button onclick="checkVideo()">Select Video</button>
+<p id="status">Waiting for video...</p>
 </div>
 
 <div class="card">
-<h3>⚙️ Clip Settings</h3>
+<h2>AI Clip Settings</h2>
 <label>Number of Clips</label>
-<select id="count">
-<option>1</option><option>2</option><option>3</option>
-<option>5</option><option selected>8</option><option>10</option>
-</select>
+<input type="number" id="clips" value="10" min="1" max="20">
 
-<label>Clip Duration</label>
-<select id="length">
-<option value="15">15 Seconds</option>
-<option value="30">30 Seconds</option>
-<option value="45">45 Seconds</option>
-<option value="60">60 Seconds</option>
-</select>
+<label>Clip Duration (Seconds)</label>
+<input type="number" id="duration" value="30" min="10" max="60">
 
-<button id="prepare">PREPARE CLIPS 🚀</button>
-<p id="status">पहले वीडियो अपलोड करें।</p>
+<button onclick="startProcess()">Generate Clips</button>
+<p class="note">AI processing engine will be connected in the next development step.</p>
 </div>
-
-<div class="card" id="results" hidden>
-<h3>✂️ Your Clips</h3>
-<p class="info">ये शुरुआती Clips वीडियो के अलग-अलग हिस्सों से बनेंगे।</p>
-<div id="clipList"></div>
 </div>
 
 <script>
-const fileInput=document.getElementById('file');
-const video=document.getElementById('preview');
-const details=document.getElementById('details');
-const status=document.getElementById('status');
-const prepare=document.getElementById('prepare');
-let videoURL=null;
+let selectedVideo=null;
 
-fileInput.addEventListener('change',()=>{
- const file=fileInput.files[0];
- if(!file)return;
- if(videoURL)URL.revokeObjectURL(videoURL);
- videoURL=URL.createObjectURL(file);
- video.src=videoURL;
- video.hidden=false;
- video.onloadedmetadata=()=>{
-  details.textContent='Video: '+file.name+
-  ' | Duration: '+Math.floor(video.duration)+' seconds';
-  status.textContent='वीडियो तैयार है। अब Prepare Clips दबाएँ।';
- };
-});
+function checkVideo(){
+const file=document.getElementById("video").files[0];
+if(!file){
+document.getElementById("status").innerText="Please select a video first.";
+return;
+}
+selectedVideo=file;
+document.getElementById("status").innerText=
+"Selected: "+file.name;
+}
 
-prepare.addEventListener('click',()=>{
- if(!fileInput.files.length){
-  status.textContent='पहले वीडियो अपलोड करें।';
-  return;
- }
- const duration=video.duration;
- const length=Number(document.getElementById('length').value);
- const count=Number(document.getElementById('count').value);
-
- if(!Number.isFinite(duration)||duration<length){
-  status.textContent='वीडियो चुनी हुई Clip Duration से छोटा है।';
-  return;
- }
-
- const total=Math.min(count,Math.floor(duration/length));
- const list=document.getElementById('clipList');
- list.innerHTML='';
-
- for(let i=0;i<total;i++){
-  const start=Math.floor(i*(duration-length)/(Math.max(1,total-1)));
-  const end=start+length;
-  const item=document.createElement('div');
-  item.className='clip';
-  item.innerHTML='<b>Clip '+(i+1)+'</b><p class="info">'+
-   start+'s से '+end+'s तक</p>'+
-   '<button type="button">Preview This Clip</button>';
-  item.querySelector('button').onclick=()=>{
-   video.currentTime=start;
-   video.play();
-   status.textContent='Clip '+(i+1)+' का Preview चल रहा है।';
-  };
-  list.appendChild(item);
- }
- document.getElementById('results').hidden=false;
- status.textContent=total+' Clip Segments तैयार हैं। अभी ये Preview Segments हैं, Export नहीं।';
-});
+function startProcess(){
+if(!selectedVideo){
+alert("Please select a video first!");
+return;
+}
+alert("Video selected successfully! AI processing engine is not connected yet.");
+}
 </script>
-
-</div>
 </body>
 </html>
